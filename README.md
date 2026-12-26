@@ -35,3 +35,27 @@ $withdrawal = $kobara->withdrawals->create([
 L'URL par défaut est `https://api.kobara.app/v1`. Le SDK génère une clé d'idempotence si le second argument est omis.
 
 Documentation: https://docs.kobara.app/docs/php-sdk
+
+## Vérification et session carte
+
+Avec les méthodes de la branche source actuelle :
+
+```php
+$result = $kobara->payments->get($payment['data']['id']);
+// Vérifiez le montant, la devise, l'environnement et le statut côté serveur.
+```
+
+Pour un paiement créé avec provider card, appelez :
+
+```php
+$session = $kobara->payments->createSession([
+    'payment_id' => $payment['data']['id'],
+    'origin' => 'https://shop.example',
+    'order_reference' => 'ORDER-1001',
+    'payment_methods' => ['card'],
+]);
+```
+
+Utilisez [le SDK navigateur](https://docs.kobara.app/docs/payment-sdk) avec la session. Pour les autres parcours, suivez checkout_url retournée. Une erreur HTTP expose getStatusCode(), getApiCode() et getPaymentId() si disponible. Vérifiez le paiement avant toute nouvelle tentative.
+
+`php tests/payments.php` vérifie le contrat sans paiement réel. Les nouvelles méthodes nécessitent une version du package qui les contient.

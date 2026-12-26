@@ -34,4 +34,12 @@ class Payments {
         return $this->http->request('POST', '/payments', $payload, $headers);
     }
 
+    public function get(string $paymentId): array {
+        return $this->http->request('GET', '/payments/' . rawurlencode($paymentId));
+    }
+
+    public function createSession(array $payload): array {
+        return $this->http->request('POST', '/checkout/sessions', $payload);
+    }
+
 }

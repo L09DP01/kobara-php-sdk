@@ -31,6 +31,8 @@ class HttpClient {
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $defaultHeaders);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
         $method = strtoupper($method);
         if ($method === 'POST') {
@@ -63,7 +65,11 @@ class HttpClient {
         if ($httpCode < 200 || $httpCode >= 300) {
             $message = $result['message'] ?? ($result['error'] ?? "Unknown API Error");
             $errorType = $result['type'] ?? "api_error";
-            throw new KobaraAPIException($message, $httpCode, $errorType);
+            $code = $result['code'] ?? $result['error'] ?? null;
+            $paymentId = $result['data']['id'] ?? null;
+            throw new KobaraAPIException(is_string($message) ? $message : "Kobara API error", $httpCode,
+                is_string($errorType) ? $errorType : "api_error",
+                is_string($code) ? $code : null, is_string($paymentId) ? $paymentId : null);
         }
 
         return $result;
